@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rail Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0f;
+    --surface: #171718;
+    --surface2: #1f1f21;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --gold: #c8a84b;
+    --gold2: #e8c96e;
+    --text: #e8e4dc;
+    --muted: #888880;
+    --pill-bg: #252524;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    background: rgba(14,14,15,0.95);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.7rem;
+    letter-spacing: 3px;
+    color: var(--text);
+  }
+
+  .logo span { color: var(--gold); }
+
+  .header-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 3.5rem 2rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    letter-spacing: 4px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .hero h1 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .hero p {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── STATS ── */
+  .stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── FILTERS ── */
+  .filters-bar {
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid var(--border);
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .filter-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    align-self: center;
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+
+  .pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .pill:hover { border-color: var(--gold); color: var(--gold); }
+
+  .pill.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0e0e0f;
+    font-weight: 500;
+  }
+
+  .sort-select {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    margin-left: auto;
+  }
+
+  /* ── GALLERY ── */
+  .gallery-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .photo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .photo-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .photo-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+    background: var(--surface2);
+  }
+
+  .photo-card .card-body {
+    padding: 14px 16px 16px;
+  }
+
+  .card-class {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .card-location, .card-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .card-loco {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--text);
+    margin-top: 6px;
+    display: inline-block;
+  }
+
+  /* ── EMPTY ── */
+  .empty-state {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 5rem 2rem;
+    color: var(--muted);
+  }
+
+  .empty-state .big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    letter-spacing: 4px;
+    color: var(--surface2);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .empty-state p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+
+  /* ── LIGHTBOX ── */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .lightbox.open { display: flex; }
+
+  .lightbox-inner {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    max-width: 900px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .lightbox-img {
+    width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    background: #000;
+    display: block;
+  }
+
+  .lightbox-body {
+    padding: 1.5rem 1.75rem 1.75rem;
+  }
+
+  .lightbox-close {
+    float: right;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.3rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    margin-left: 1rem;
+  }
+
+  .lightbox-close:hover { color: var(--text); }
+
+  .lightbox-class {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .lightbox-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.9rem;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    line-height: 1.1;
+  }
+
+  .lightbox-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .lb-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+  }
+
+  .lightbox-notes {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 4px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2rem;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .hero { padding: 2rem 1rem 1.5rem; }
+    .filters-bar, .gallery-wrap { padding: 1rem; }
+    .stats { gap: 1.5rem; }
+    header { padding: 0 1rem; }
+    .header-meta { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">RAIL<span>GALLERY</span></div>
+  <div class="header-meta" id="header-meta">LOADING...</div>
+</header>
+
+<div class="hero">
+  <h1>A LIFE ON THE<br><em>LINESIDE</em></h1>
+  <p>// personal railway photography archive</p>
+  <div class="stats">
+    <div class="stat-item">
+      <span class="stat-num" id="stat-count">0</span>
+      <span class="stat-label">Photos</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" id="stat-classes">0</span>
+      <span class="stat-label">Classes</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" id="stat-years">0</span>
+      <span class="stat-label">Years</span>
+    </div>
+  </div>
+</div>
+
+<div class="filters-bar">
+  <span class="filter-label">Class:</span>
+  <div class="filter-group" id="class-filters">
+    <button class="pill active" data-class="all">All</button>
+  </div>
+  <span class="filter-label" style="margin-left:8px;">Year:</span>
+  <div class="filter-group" id="year-filters">
+    <button class="pill active" data-year="all">All</button>
+  </div>
+  <select class="sort-select" id="sort-select">
+    <option value="newest">Newest first</option>
+    <option value="oldest">Oldest first</option>
+    <option value="title">A–Z</option>
+  </select>
+</div>
+
+<div class="gallery-wrap">
+  <div class="gallery-grid" id="gallery">
+    <div class="empty-state">
+      <span class="big">NO SIGNAL</span>
+      <p>Loading gallery...</p>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-inner">
+    <img class="lightbox-img" id="lb-img" src="" alt="" />
+    <div class="lightbox-body">
+      <button class="lightbox-close" id="lb-close">✕</button>
+      <div class="lightbox-class" id="lb-class"></div>
+      <div class="lightbox-title" id="lb-title"></div>
+      <div class="lightbox-tags" id="lb-tags"></div>
+      <div class="lightbox-notes" id="lb-notes" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Personal railway photography — all images &copy; the owner
+</footer>
+
+<script>
+  let allPhotos = [];
+  let activeClass = 'all';
+  let activeYear = 'all';
+
+  async function loadData() {
+    try {
+      const res = await fetch('gallery-data.json?t=' + Date.now());
+      const data = await res.json();
+      allPhotos = data.photos || [];
+    } catch (e) {
+      allPhotos = [];
+    }
+    init();
+  }
+
+  function init() {
+    buildFilters();
+    updateStats();
+    render();
+    const meta = document.getElementById('header-meta');
+    meta.textContent = allPhotos.length + ' PHOTOGRAPHS';
+  }
+
+  function buildFilters() {
+    const classes = [...new Set(allPhotos.map(p => p.train_class).filter(Boolean))].sort();
+    const years = [...new Set(allPhotos.map(p => p.date_iso ? p.date_iso.slice(0,4) : null).filter(Boolean))].sort().reverse();
+
+    const cf = document.getElementById('class-filters');
+    classes.forEach(cls => {
+      const btn = document.createElement('button');
+      btn.className = 'pill';
+      btn.dataset.class = cls;
+      btn.textContent = cls;
+      btn.addEventListener('click', () => setClassFilter(cls, btn));
+      cf.appendChild(btn);
+    });
+
+    const yf = document.getElementById('year-filters');
+    years.forEach(yr => {
+      const btn = document.createElement('button');
+      btn.className = 'pill';
+      btn.dataset.year = yr;
+      btn.textContent = yr;
+      btn.addEventListener('click', () => setYearFilter(yr, btn));
+      yf.appendChild(btn);
+    });
+
+    document.getElementById('class-filters').querySelector('[data-class="all"]').addEventListener('click', function() { setClassFilter('all', this); });
+    document.getElementById('year-filters').querySelector('[data-year="all"]').addEventListener('click', function() { setYearFilter('all', this); });
+    document.getElementById('sort-select').addEventListener('change', render);
+  }
+
+  function setClassFilter(val, btn) {
+    activeClass = val;
+    document.querySelectorAll('#class-filters .pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function setYearFilter(val, btn) {
+    activeYear = val;
+    document.querySelectorAll('#year-filters .pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function updateStats() {
+    document.getElementById('stat-count').textContent = allPhotos.length;
+    const classes = new Set(allPhotos.map(p => p.train_class).filter(Boolean)).size;
+    document.getElementById('stat-classes').textContent = classes;
+    const years = allPhotos.map(p => p.date_iso ? p.date_iso.slice(0,4) : null).filter(Boolean);
+    const yearSpan = years.length ? Math.max(...years) - Math.min(...years) + 1 : 0;
+    document.getElementById('stat-years').textContent = yearSpan;
+  }
+
+  function render() {
+    const sort = document.getElementById('sort-select').value;
+    let filtered = allPhotos.filter(p => {
+      const classOk = activeClass === 'all' || p.train_class === activeClass;
+      const yearOk = activeYear === 'all' || (p.date_iso && p.date_iso.startsWith(activeYear));
+      return classOk && yearOk;
+    });
+
+    if (sort === 'newest') filtered.sort((a,b) => (b.date_iso||'').localeCompare(a.date_iso||''));
+    else if (sort === 'oldest') filtered.sort((a,b) => (a.date_iso||'').localeCompare(b.date_iso||''));
+    else if (sort === 'title') filtered.sort((a,b) => a.title.localeCompare(b.title));
+
+    const gallery = document.getElementById('gallery');
+
+    if (!filtered.length) {
+      gallery.innerHTML = `<div class="empty-state"><span class="big">NO SIGNAL</span><p>No photos match these filters.</p></div>`;
+      return;
+    }
+
+    gallery.innerHTML = filtered.map(p => `
+      <div class="photo-card" data-id="${p.id}">
+        <img src="photos/${p.thumb || p.filename}" alt="${esc(p.title)}" loading="lazy" />
+        <div class="card-body">
+          <div class="card-class">${esc(p.train_class || '')}</div>
+          <div class="card-title">${esc(p.title)}</div>
+          <div class="card-meta">
+            ${p.location ? `<span class="card-location">📍 ${esc(p.location)}</span>` : ''}
+            ${p.date_display ? `<span class="card-date">${esc(p.date_display)}</span>` : ''}
+          </div>
+          ${p.loco ? `<span class="card-loco">${esc(p.loco)}</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    gallery.querySelectorAll('.photo-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const photo = allPhotos.find(p => p.id === card.dataset.id);
+        if (photo) openLightbox(photo);
+      });
+    });
+  }
+
+  function openLightbox(p) {
+    document.getElementById('lb-img').src = 'photos/' + (p.filename || p.thumb);
+    document.getElementById('lb-img').alt = p.title;
+    document.getElementById('lb-class').textContent = p.train_class || '';
+    document.getElementById('lb-title').textContent = p.title;
+
+    const tags = [];
+    if (p.loco) tags.push(`🚂 ${p.loco}`);
+    if (p.location) tags.push(`📍 ${p.location}`);
+    if (p.date_display) tags.push(`📅 ${p.date_display}`);
+    document.getElementById('lb-tags').innerHTML = tags.map(t => `<span class="lb-tag">${esc(t)}</span>`).join('');
+
+    const notes = document.getElementById('lb-notes');
+    if (p.notes) {
+      notes.textContent = p.notes;
+      notes.style.display = 'block';
+    } else {
+      notes.style.display = 'none';
+    }
+
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('lb-close').addEventListener('click', closeLightbox);
+  document.getElementById('lightbox').addEventListener('click', e => {
+    if (e.target === document.getElementById('lightbox')) closeLightbox();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  loadData();
+</script>
+</body>
+</html>
